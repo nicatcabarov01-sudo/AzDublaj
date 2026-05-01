@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AzDublaj - Azərbaycanın Film Portalı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0a0a0a; font-family: 'Inter', sans-serif; }
+        .nav-item { cursor: pointer; transition: 0.3s; padding: 10px; border-radius: 8px; }
+        .nav-item:hover { background: #1a1a1a; color: #e50914; }
+        .active-tab { color: #e50914; font-weight: bold; }
+        .hidden { display: none; }
+        /* Intro Animasiyası */
+        #introLayer {
+            position: fixed; inset: 0; background: black; z-index: 200;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .logo-animation { font-size: 4rem; font-weight: bold; color: #e50914; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- Sol Menyu (Naviqasiya) -->
+    <aside class="fixed left-0 top-0 h-full w-64 bg-black p-6 border-r border-gray-900 z-50">
+        <h1 class="text-2xl font-black text-red-600 mb-10 tracking-tighter">AzDublaj</h1>
+        <nav class="space-y-4">
+            <div onclick="showPage('explore')" class="nav-item active-tab">🔍 Keşfet</div>
+            <div onclick="showPage('search')" class="nav-item">🔎 Axtarış</div>
+            <div onclick="showPage('favorites')" class="nav-item">❤️ Bəyəndiklərim</div>
+            <div onclick="showPage('history')" class="nav-item">🕒 Keçmiş</div>
+        </nav>
+    </aside>
+
+    <!-- Əsas Məzmun Sahəsi -->
+    <main class="ml-64 p-10">
+        
+        <!-- 1. Keşfet Səhifəsi -->
+        <section id="explore">
+            <h2 class="text-3xl font-bold mb-6">Keşfet</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Film Kartı Örnəyi -->
+                <div class="bg-gray-900 rounded-lg overflow-hidden cursor-pointer" onclick="startVideo('Azərbaycan Sirri', 'video_linki.mp4')">
+                    <img src="https://via.placeholder.com/400x220?text=Film+Poster" class="w-full">
+                    <div class="p-4">
+                        <p class="font-bold">Azərbaycan Sirri (2026)</p>
+                        <p class="text-sm text-gray-400 italic">Dublaj: AzDublaj</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Axtarış Səhifəsi -->
+        <section id="search" class="hidden">
+            <h2 class="text-3xl font-bold mb-6">Axtarış</h2>
+            <input type="text" placeholder="Film və ya serial adı yazın..." class="w-full bg-gray-900 p-4 rounded-lg border border-gray-700 outline-none">
+        </section>
+
+        <!-- 3. Bəyəndiklərim Səhifəsi -->
+        <section id="favorites" class="hidden">
+            <h2 class="text-3xl font-bold mb-6">Bəyəndiklərim</h2>
+            <p class="text-gray-500 italic">Hələ ki bura heç nə əlavə etməmisiniz.</p>
+        </section>
+
+        <!-- 4. Keçmiş Səhifəsi -->
+        <section id="history" class="hidden">
+            <h2 class="text-3xl font-bold mb-6">İzləmə Tarixçəsi</h2>
+            <p class="text-gray-500 italic">Son baxdığınız filmlər burada görünəcək.</p>
+        </section>
+
+    </main>
+
+    <!-- İzləmə üçün Açılan Qat (Player & Intro) -->
+    <div id="playerOverlay" class="fixed inset-0 bg-black z-[100] hidden">
+        <!-- Intro Hissəsi -->
+        <div id="introLayer" class="hidden">
+            <div class="logo-animation">AzDublaj</div>
+        </div>
+
+        <button onclick="closePlayer()" class="absolute top-5 right-5 text-3xl text-white z-[110]">✕ Baqla</button>
+        
+        <div class="flex flex-col items-center justify-center h-full">
+            <h2 id="currentMovieTitle" class="text-xl mb-4 text-red-500 font-bold"></h2>
+            <video id="mainVideo" controls class="w-full max-w-5xl rounded-lg shadow-2xl shadow-red-900/20">
+                <source id="videoSrc" src="" type="video/mp4">
+            </video>
+        </div>
+    </div>
+
+    <script>
+        // Səhifələrarası keçid funksiyası
+        function showPage(pageId) {
+            const pages = ['explore', 'search', 'favorites', 'history'];
+            pages.forEach(p => document.getElementById(p).classList.add('hidden'));
+            document.getElementById(pageId).classList.remove('hidden');
+            
+            // Menyu rənglərini tənzimlə
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active-tab'));
+            event.currentTarget.classList.add('active-tab');
+        }
+
+        // Videonu loqo ilə başlatma funksiyası
+        function startVideo(title, url) {
+            document.getElementById('playerOverlay').classList.remove('hidden');
+            const intro = document.getElementById('introLayer');
+            intro.classList.remove('hidden');
+            
+            // Loqonu 3 saniyə göstər, sonra videonu aç
+            setTimeout(() => {
+                intro.classList.add('hidden');
+                document.getElementById('currentMovieTitle').innerText = title;
+                const video = document.getElementById('mainVideo');
+                const source = document.getElementById('videoSrc');
+                source.src = url;
+                video.load();
+                video.play();
+            }, 3000);
+        }
+
+        function closePlayer() {
+            const video = document.getElementById('mainVideo');
+            video.pause();
+            document.getElementById('playerOverlay').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
